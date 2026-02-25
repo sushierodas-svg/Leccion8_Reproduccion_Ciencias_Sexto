@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Lección 8 – Reproducción Humana | 6° Primaria</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800;900&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --naranja: #db6015;
+  --amarillo: #f7be00;
+  --azul: #244b5a;
+  --rojo: #993921;
+  --verde: #3a9e6f;
+  --fondo: #f0f8ff;
+  --blanco: #ffffff;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  background: #1a1a2e;
+  font-family: 'Nunito', sans-serif;
+  overflow: hidden;
+}
+
+/* ── STAGE ── */
+#stage {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  /* 16:9 que cabe en pantalla */
+  width: min(100vw, 177.78vh);
+  height: min(56.25vw, 100vh);
+  overflow: hidden;
+}
+
+/* ── SLIDE BASE ── */
+.slide {
+  position: absolute; inset: 0;
+  display: none;
+  overflow: hidden;
+}
+.slide.activa {
+  display: flex;
+  animation: slideIn .35s ease;
+}
+@keyframes slideIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+
+/* ── FLECHAS ── */
+.flecha {
+  position: fixed;
+  top: 50%; transform: translateY(-50%);
+  width: clamp(36px,5vw,56px); height: clamp(36px,5vw,56px);
+  background: var(--azul); color: white; border: none; border-radius: 50%;
+  font-size: clamp(16px,2.5vw,26px); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9000; opacity: .8; transition: all .2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+}
+.flecha:hover { opacity:1; background: var(--naranja); transform: translateY(-50%) scale(1.1); }
+.flecha.hide { display:none; }
+#fi { left: clamp(4px,1vw,14px); }
+#fd { right: clamp(4px,1vw,14px); }
+
+/* ── DOTS ── */
+#dots {
+  position: fixed; bottom: clamp(6px,1.5vh,14px); left:50%; transform:translateX(-50%);
+  display:flex; gap: clamp(5px,1vw,10px); z-index:9000;
+}
+.dot {
+  width: clamp(6px,1.2vw,11px); height: clamp(6px,1.2vw,11px);
+  border-radius:50%; background:rgba(255,255,255,.3); transition: .3s;
+}
+.dot.on { background: var(--amarillo); }
+
+/* ── SLIDE COUNTER ── */
+#counter {
+  position: fixed; top: clamp(6px,1.5vh,14px); right: clamp(10px,2vw,20px);
+  color:rgba(255,255,255,.6); font-size:clamp(10px,1.5vw,14px); font-weight:700;
+  z-index:9000; letter-spacing:1px;
+}
+
+/* ════════════════════════════════════════
+   SLIDE 1 — PORTADA
+════════════════════════════════════════ */
+#s0 {
+  background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+  flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 4%;
+  position: relative; overflow: hidden;
+}
+#s0::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 70% 30%, rgba(219,96,21,.25), transparent 60%),
+              radial-gradient(ellipse at 20% 80%, rgba(247,190,0,.15), transparent 50%);
+}
+#s0 .badge {
+  background: var(--amarillo); color: var(--azul);
+  font-size: clamp(9px,1.2vw,14px); font-weight:900; letter-spacing:2px;
+  padding: .3em 1.2em; border-radius:30px; text-transform:uppercase;
+  margin-bottom: 2%; position:relative; z-index:1;
+}
+#s0 .emoji-row { font-size:clamp(32px,7vw,80px); margin:2% 0; position:relative; z-index:1; }
+#s0 h1 {
+  font-family:'Baloo 2',cursive;
+  font-size: clamp(22px,4.5vw,54px); color:white; line-height:1.15;
+  margin-bottom:1.5%; position:relative; z-index:1;
+}
+#s0 h1 span { color:var(--amarillo); }
+#s0 .sub {
+  color:rgba(255,255,255,.75); font-size:clamp(12px,1.8vw,22px);
+  margin-bottom:3%; position:relative; z-index:1;
+}
+#s0 .card-msg {
+  background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.25);
+  backdrop-filter: blur(8px); border-radius:16px;
+  padding:3% 5%; max-width:60%; color:white;
+  font-size:clamp(11px,1.4vw,17px); font-weight:700; line-height:1.6;
+  position:relative; z-index:1;
+}
+
+/* ════════════════════════════════════════
+   LAYOUT DOS COLUMNAS (general)
+════════════════════════════════════════ */
+.l-split {
+  width:100%; height:100%;
+  display:grid; grid-template-columns: 38% 62%;
+}
+.l-left {
+  background: var(--azul); color:white;
+  display:flex; flex-direction:column; justify-content:center;
+  padding: 5% 6%;
+}
+.l-left .slide-num {
+  font-size:clamp(8px,1vw,12px); font-weight:800; letter-spacing:2px;
+  color:var(--amarillo); text-transform:uppercase; margin-bottom:4%;
+}
+.l-left h2 {
+  font-family:'Baloo 2',cursive;
+  font-size:clamp(16px,2.8vw,36px); line-height:1.2; margin-bottom:3%;
+}
+.l-left .deco { font-size:clamp(40px,8vw,90px); opacity:.2; position:absolute; bottom:5%; left:5%; }
+
+.l-right {
+  background: var(--fondo);
+  display:flex; flex-direction:column; justify-content:center;
+  padding:4% 5%; gap:2.5%;
+  overflow:hidden;
+}
+
+/* ════════════════════════════════════════
+   LAYOUT FULL (fondo completo)
+════════════════════════════════════════ */
+.l-full {
+  width:100%; height:100%; display:flex; flex-direction:column;
+}
+.l-full .top-bar {
+  background:var(--azul); color:white;
+  padding: 2.5% 5%;
+  display:flex; align-items:center; gap:2%;
+}
+.l-full .top-bar .num {
+  font-size:clamp(8px,1vw,12px); font-weight:800; letter-spacing:2px;
+  color:var(--amarillo); text-transform:uppercase;
+}
+.l-full .top-bar h2 {
+  font-family:'Baloo 2',cursive;
+  font-size:clamp(14px,2.4vw,30px);
+}
+.l-full .body {
+  flex:1; background:var(--fondo); padding:2.5% 5%;
+  display:flex; flex-direction:column; gap:2%;
+  overflow:hidden;
+}
+
+/* ════════════════════════════════════════
+   COMPONENTES REUTILIZABLES
+════════════════════════════════════════ */
+.card {
+  background:white; border-radius:12px;
+  padding: 2.5% 3%;
+  box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+.card.nb { border-left:4px solid var(--naranja); }
+.card.ab { border-left:4px solid var(--azul); }
+.card.gb { border-left:4px solid var(--verde); }
+.card.yb { border-left:4px solid var(--amarillo); }
+
+.obj-row {
+  display:flex; align-items:center; gap:3%;
+  background:white; border-radius:12px; padding:2.5% 3%;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);
+}
+.obj-ico {
+  min-width:clamp(32px,5vw,56px); height:clamp(32px,5vw,56px);
+  background:var(--amarillo); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:clamp(16px,2.5vw,28px);
+}
+.obj-txt h4 { color:var(--azul); font-size:clamp(10px,1.4vw,16px); font-weight:800; margin-bottom:.3em; }
+.obj-txt p  { font-size:clamp(9px,1.2vw,14px); color:#555; }
+
+.pw-row {
+  display:flex; gap:2%;
+}
+.pw-card {
+  flex:1; background:white; border-radius:12px;
+  padding:3%; text-align:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.08);
+  display:flex; flex-direction:column; align-items:center; gap:4%;
+}
+.pw-ico { font-size:clamp(24px,4vw,48px); }
+.pw-term { font-size:clamp(11px,1.6vw,18px); font-weight:900; color:var(--naranja); }
+.pw-def  { font-size:clamp(9px,1.1vw,13px); color:#555; line-height:1.5; }
+
+.info-row {
+  display:flex; align-items:flex-start; gap:3%;
+  background:white; border-radius:12px; padding:2.5% 3%;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);
+}
+.ir-ico { font-size:clamp(20px,3.5vw,40px); min-width:10%; }
+.ir-txt h4 { color:var(--azul); font-size:clamp(10px,1.3vw,15px); font-weight:800; margin-bottom:.3em; }
+.ir-txt p  { font-size:clamp(9px,1.1vw,13px); color:#444; line-height:1.5; }
+
+.tip-box {
+  background:linear-gradient(135deg,#fffceb,#fff9d6);
+  border-left:4px solid var(--amarillo); border-radius:10px;
+  padding:2% 3%;
+  font-size:clamp(9px,1.1vw,13px); color:#7a6000; font-weight:700;
+}
+
+/* ETAPAS */
+.etapas-row { display:flex; gap:1.5%; align-items:stretch; }
+.etapa {
+  flex:1; background:white; border-radius:12px; padding:2.5% 2%;
+  text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.07);
+  display:flex; flex-direction:column; align-items:center; gap:5%;
+}
+.etapa-n {
+  width:clamp(20px,3vw,34px); height:clamp(20px,3vw,34px);
+  border-radius:50%; background:var(--naranja); color:white;
+  font-size:clamp(10px,1.4vw,16px); font-weight:900;
+  display:flex; align-items:center; justify-content:center;
+}
+.etapa-ico { font-size:clamp(18px,3vw,36px); }
+.etapa-t { font-size:clamp(8px,1.1vw,13px); font-weight:800; color:var(--azul); }
+.etapa-d { font-size:clamp(7px,.9vw,11px); color:#666; line-height:1.4; }
+
+/* BOTÓN REVEAL (prev knowledge) */
+.prev-card {
+  background:white; border-radius:12px; padding:2.5% 3%;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);
+  cursor:pointer; display:flex; align-items:center; gap:3%;
+  transition: all .2s; border:2px solid transparent;
+}
+.prev-card:hover { border-color:var(--naranja); }
+.prev-card .prev-q { font-size:clamp(10px,1.3vw,15px); font-weight:700; color:#333; }
+.prev-card .prev-a { font-size:clamp(9px,1.1vw,13px); color:var(--naranja); font-weight:700; display:none; margin-top:5px; }
+.prev-card .prev-ico { font-size:clamp(20px,3vw,36px); min-width:10%; }
+
+/* EXPLORAR GRID */
+.explore-grid { display:flex; flex-wrap:wrap; gap:1.5%; flex:1; }
+.exp-item {
+  flex:1; min-width:28%;
+  background:white; border-radius:12px; padding:2.5% 3%;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);
+  cursor:pointer; transition:all .25s; border:2px solid transparent;
+  display:flex; flex-direction:column; align-items:center; gap:4%;
+  text-align:center;
+}
+.exp-item:hover { border-color:var(--naranja); transform:translateY(-2px); }
+.exp-item.open { border-color:var(--naranja); background:#fff5ef; }
+.exp-ico { font-size:clamp(18px,3vw,36px); }
+.exp-tit { font-size:clamp(9px,1.2vw,14px); font-weight:800; color:var(--azul); }
+.exp-inf { font-size:clamp(8px,1vw,12px); color:#555; line-height:1.4; display:none; }
+.exp-item.open .exp-inf { display:block; }
+
+/* QUIZ */
+.qz-preg { font-size:clamp(11px,1.5vw,17px); font-weight:700; color:var(--azul); margin-bottom:3%; }
+.qz-opts { display:flex; flex-direction:column; gap:1.8%; }
+.qz-btn {
+  background:white; border:2px solid #dde5ea; border-radius:10px;
+  padding:2% 3%; font-size:clamp(10px,1.3vw,15px); font-weight:600;
+  color:#333; cursor:pointer; text-align:left; transition:all .2s;
+  display:flex; align-items:center; gap:2%;
+}
+.qz-btn:hover { border-color:var(--naranja); background:#fff5ef; }
+.qz-btn.ok  { border-color:var(--verde); background:#eefbf3; color:#2a7a4f; pointer-events:none; }
+.qz-btn.err { border-color:#e74c3c; background:#fef0ee; color:#c0392b; }
+.qz-btn.dim { pointer-events:none; opacity:.45; }
+.qz-fb {
+  display:none; margin-top:2%; padding:2% 3%;
+  border-radius:10px; font-size:clamp(9px,1.2vw,14px); font-weight:600; line-height:1.5;
+}
+.qz-fb.fbok  { background:#eefbf3; border-left:4px solid var(--verde); color:#2a7a4f; }
+.qz-fb.fberr { background:#fef0ee; border-left:4px solid #e74c3c; color:#c0392b; }
+.retry-btn {
+  display:none; margin-top:2%; padding:.6em 1.8em;
+  background:var(--naranja); color:white; border:none;
+  border-radius:30px; font-size:clamp(10px,1.2vw,14px); font-weight:700;
+  cursor:pointer; transition:all .2s;
+}
+.retry-btn:hover { background:var(--rojo); }
+
+/* ORDENAR PASOS */
+.paso-btn {
+  background:white; border:2px solid #dde5ea; border-radius:10px;
+  padding:2% 3%; font-size:clamp(10px,1.3vw,15px); font-weight:600; color:#333;
+  cursor:pointer; transition:all .2s; text-align:center;
+  margin-bottom:1.5%;
+}
+.paso-btn:hover { border-color:var(--amarillo); background:#fffceb; }
+.paso-btn.ok-p  { border-color:var(--verde); background:#eefbf3; color:#2a7a4f; pointer-events:none; }
+.paso-btn.err-p { border-color:#e74c3c; background:#fef0ee; color:#c0392b; }
+
+/* VF */
+.vf-item { background:white; border-radius:12px; padding:2.5% 3%; box-shadow:0 2px 8px rgba(0,0,0,.07); margin-bottom:2%; }
+.vf-q { font-size:clamp(10px,1.3vw,15px); font-weight:700; color:#333; margin-bottom:2%; }
+.vf-bts { display:flex; gap:2%; }
+.vf-bt {
+  flex:1; padding:1.5% 3%; border-radius:8px; border:2px solid #dde5ea;
+  font-size:clamp(12px,1.5vw,17px); font-weight:700; cursor:pointer; transition:all .2s; background:white;
+}
+.vf-bt:hover { border-color:var(--azul); }
+.vf-bt.vok { border-color:var(--verde); background:#eefbf3; color:#2a7a4f; pointer-events:none; }
+.vf-bt.vmal{ border-color:#e74c3c; background:#fef0ee; color:#c0392b; }
+.vf-fb { font-size:clamp(8px,1.1vw,13px); font-weight:600; margin-top:1.5%; display:none; padding:1% 2%; border-radius:6px; }
+
+/* REPASO */
+.rep-q { background:white; border-radius:12px; padding:2.5% 3%; box-shadow:0 2px 8px rgba(0,0,0,.07); margin-bottom:1.5%; }
+.rep-num-badge { display:inline-block; background:var(--naranja); color:white; font-size:clamp(8px,1vw,12px); font-weight:800; padding:.2em .9em; border-radius:20px; margin-bottom:1%; }
+.rep-t { font-size:clamp(10px,1.3vw,15px); font-weight:700; color:var(--azul); margin-bottom:1.5%; }
+.rep-opts { display:flex; flex-wrap:wrap; gap:1.5%; }
+.rep-opt {
+  padding:1% 2%; border-radius:8px; border:2px solid #dde5ea; background:white;
+  font-size:clamp(9px,1.1vw,13px); font-weight:600; cursor:pointer; transition:all .2s;
+}
+.rep-opt:hover { border-color:var(--naranja); background:#fff5ef; }
+.rep-opt.rok  { border-color:var(--verde); background:#eefbf3; color:#2a7a4f; pointer-events:none; }
+.rep-opt.rmal { border-color:#e74c3c; background:#fef0ee; color:#c0392b; }
+.rep-fb { font-size:clamp(8px,1vw,12px); font-weight:600; margin-top:1%; display:none; }
+
+/* META */
+.meta-btn {
+  background:white; border:2px solid #dde5ea; border-radius:10px;
+  padding:1.8% 3%; font-size:clamp(9px,1.2vw,14px); font-weight:600; color:#333;
+  cursor:pointer; transition:all .2s; margin-bottom:1.5%; width:100%; text-align:left;
+  display:flex; align-items:center; gap:2%;
+}
+.meta-btn:hover { border-color:var(--amarillo); background:#fffceb; }
+.meta-btn.ms { border-color:var(--azul); background:#e8f4f8; color:var(--azul); }
+
+.meta-col h4 { font-size:clamp(10px,1.3vw,15px); font-weight:800; color:var(--azul); margin-bottom:2%; }
+
+/* APLICACION PRACTICA */
+.caso-box {
+  background:linear-gradient(135deg,var(--azul),#1a3545);
+  border-radius:14px; padding:3% 4%; color:white;
+  display:flex; gap:4%; align-items:flex-start;
+}
+.caso-ico { font-size:clamp(28px,5vw,56px); }
+.caso-txt h4 { font-size:clamp(11px,1.4vw,17px); font-weight:800; margin-bottom:1%; }
+.caso-txt p  { font-size:clamp(9px,1.2vw,14px); opacity:.88; line-height:1.6; }
+
+.ap-opt {
+  background:white; border:2px solid #dde5ea; border-radius:10px;
+  padding:2% 3%; font-size:clamp(9px,1.2vw,14px); font-weight:600; color:#333;
+  cursor:pointer; transition:all .2s; margin-bottom:1.5%; display:flex; align-items:center; gap:2%;
+}
+.ap-opt:hover { border-color:var(--naranja); background:#fff5ef; }
+.ap-opt.aok  { border-color:var(--verde); background:#eefbf3; color:#2a7a4f; pointer-events:none; }
+.ap-opt.amal { border-color:#e74c3c; background:#fef0ee; color:#c0392b; pointer-events:none; }
+.ap-chk {
+  min-width:clamp(16px,2vw,22px); height:clamp(16px,2vw,22px);
+  border:2px solid #ccc; border-radius:5px;
+  display:flex; align-items:center; justify-content:center; font-size:12px;
+}
+.ap-opt.aok  .ap-chk { background:var(--verde); border-color:var(--verde); color:white; }
+.ap-opt.amal .ap-chk { background:#e74c3c; border-color:#e74c3c; color:white; }
+
+/* CIERRE */
+#s14 {
+  background:linear-gradient(135deg,#0f2027,#203a43,#db6015);
+  flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:5%;
+  position:relative; overflow:hidden;
+}
+#s14::before {
+  content:'';
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(247,190,0,.2),transparent 60%);
+}
+.sello {
+  width:clamp(70px,12vw,130px); height:clamp(70px,12vw,130px);
+  border-radius:50%; background:var(--amarillo); border:4px solid white;
+  display:flex; align-items:center; justify-content:center;
+  font-size:clamp(32px,6vw,66px);
+  box-shadow:0 8px 30px rgba(0,0,0,.35);
+  margin-bottom:3%; position:relative; z-index:1;
+  animation: pop .5s cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes pop { 0%{transform:scale(0)} 80%{transform:scale(1.1)} 100%{transform:scale(1)} }
+#s14 h2 { font-family:'Baloo 2',cursive; font-size:clamp(20px,4vw,48px); color:white; margin-bottom:1%; position:relative;z-index:1; }
+#s14 .sub-c { color:rgba(255,255,255,.85); font-size:clamp(11px,1.5vw,18px); max-width:55%; margin:0 auto 3%; position:relative;z-index:1; }
+.logros { display:flex; flex-wrap:wrap; justify-content:center; gap:1.5%; position:relative;z-index:1; }
+.logro { background:rgba(255,255,255,.15); border:2px solid rgba(255,255,255,.3); color:white; border-radius:30px; padding:.5em 1.2em; font-size:clamp(9px,1.2vw,14px); font-weight:700; display:flex; align-items:center; gap:.5em; }
+.quote-box { background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.25); border-radius:14px; padding:2% 4%; max-width:55%; margin:3% auto 0; position:relative;z-index:1; }
+.quote-box p { color:rgba(255,255,255,.92); font-size:clamp(10px,1.3vw,16px); font-weight:700; }
+
+/* formula visual */
+.formula { display:flex; align-items:center; justify-content:center; gap:3%; font-size:clamp(24px,5vw,60px); background:linear-gradient(135deg,#e8f4f8,#f0f8ff); border-radius:14px; padding:4% 5%; }
+.f-plus,.f-eq { font-size:clamp(18px,3vw,36px); font-weight:900; color:var(--azul); }
+.f-label { font-size:clamp(8px,1vw,13px); color:#555; font-weight:700; text-align:center; margin-top:4%; }
+.f-col { display:flex; flex-direction:column; align-items:center; }
+
+/* grid 2 col body */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:2%; }
+</style>
+</head>
+<body>
+
+<button class="flecha hide" id="fi" onclick="go(-1)">&#8592;</button>
+<button class="flecha" id="fd" onclick="go(1)">&#8594;</button>
+<div id="dots"></div>
+<div id="counter"></div>
+
+<div id="stage">
+
+<!-- ══════════════════════════════════
+     S0 — PORTADA
+══════════════════════════════════ -->
+<div class="slide activa" id="s0">
+  <div class="badge">Ciencias Naturales · 6° Primaria · Lección 8</div>
+  <div class="emoji-row">🌱 👶 🤰</div>
+  <h1>El Proceso de<br><span>Reproducción Humana</span></h1>
+  <p class="sub">Aprendemos cómo comienza la vida</p>
+  <div class="card-msg">🌟 ¡Bienvenido/a! Hoy vamos a descubrir uno de los procesos más increíbles de la naturaleza: <strong>cómo se forma un nuevo ser humano</strong>. ¡Prepárate para aprender!</div>
+</div>
+
+<!-- ══════════════════════════════════
+     S1 — OBJETIVOS
+══════════════════════════════════ -->
+<div class="slide" id="s1">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 2 · Objetivos</div>
+      <h2>¿Qué vamos a aprender hoy?</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">Al finalizar esta lección serás capaz de…</p>
+      <div class="deco">📌</div>
+    </div>
+    <div class="l-right">
+      <div class="obj-row">
+        <div class="obj-ico">🔬</div>
+        <div class="obj-txt">
+          <h4>Comprender</h4>
+          <p>Explicar qué es la reproducción humana y por qué es importante para que la vida continúe.</p>
+        </div>
+      </div>
+      <div class="obj-row">
+        <div class="obj-ico">🧬</div>
+        <div class="obj-txt">
+          <h4>Identificar</h4>
+          <p>Conocer las etapas del desarrollo del bebé desde que se forma hasta que nace.</p>
+        </div>
+      </div>
+      <div class="obj-row">
+        <div class="obj-ico">🌍</div>
+        <div class="obj-txt">
+          <h4>Relacionar</h4>
+          <p>Comparar la reproducción humana con la de otros mamíferos y encontrar similitudes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S2 — CONOCIMIENTOS PREVIOS
+══════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 3 · Conocimientos previos</div>
+      <h2>¿Qué ya sabes?</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">Toca cada pregunta para revelar la idea clave 💡</p>
+      <div class="deco">🤔</div>
+    </div>
+    <div class="l-right" style="justify-content:flex-start;padding-top:5%;">
+      <div class="prev-card" onclick="revPrev(this,'Los seres vivos necesitan reproducirse para que su especie no desaparezca del mundo.')">
+        <div class="prev-ico">❓</div>
+        <div>
+          <div class="prev-q">¿Por qué crees que es importante que los seres vivos tengan hijos?</div>
+          <div class="prev-a"></div>
+        </div>
+      </div>
+      <div class="prev-card" onclick="revPrev(this,'Todos empezamos siendo una sola célula microscópica que fue creciendo dentro de mamá.')">
+        <div class="prev-ico">❓</div>
+        <div>
+          <div class="prev-q">¿Cómo crees que empezó tu vida antes de nacer?</div>
+          <div class="prev-a"></div>
+        </div>
+      </div>
+      <div class="prev-card" onclick="revPrev(this,'Los mamíferos, incluyendo los humanos, se desarrollan dentro de la madre y nacen vivos.')">
+        <div class="prev-ico">❓</div>
+        <div>
+          <div class="prev-q">¿En qué se parece el nacimiento humano al de un perro o un gato?</div>
+          <div class="prev-a"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S3 — PALABRAS CLAVE
+══════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="l-full">
+    <div class="top-bar">
+      <div>
+        <div class="num">Diapositiva 4 · Vocabulario</div>
+        <h2>📖 Palabras clave de la lección</h2>
+      </div>
+    </div>
+    <div class="body" style="flex-direction:row;align-items:stretch;gap:3%;">
+      <div class="pw-card">
+        <div class="pw-ico">🔬</div>
+        <div class="pw-term">Reproducción</div>
+        <div class="pw-def">Proceso por el cual los seres vivos crean nuevos individuos de su especie para que la vida continúe.</div>
+      </div>
+      <div class="pw-card">
+        <div class="pw-ico">✨</div>
+        <div class="pw-term">Fecundación</div>
+        <div class="pw-def">Momento en que dos células reproductoras (del padre y de la madre) se unen para comenzar a formar un nuevo ser.</div>
+      </div>
+      <div class="pw-card">
+        <div class="pw-ico">🤰</div>
+        <div class="pw-term">Gestación</div>
+        <div class="pw-def">Tiempo que dura el desarrollo del bebé dentro de la madre, aproximadamente 9 meses.</div>
+      </div>
+      <div class="pw-card">
+        <div class="pw-ico">✨🥚</div>
+        <div class="pw-term">Cigoto</div>
+        <div class="pw-def">Primera célula que se forma al unirse el óvulo y el espermatozoide. Contiene información de ambos padres.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S4 — CONTENIDO: ¿QUÉ ES?
+══════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 5 · Contenido</div>
+      <h2>¿Qué es la reproducción humana?</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">La reproducción es una función básica de todos los seres vivos. Sin ella, las especies desaparecerían.</p>
+      <div class="deco">🌱</div>
+    </div>
+    <div class="l-right">
+      <div class="info-row">
+        <div class="ir-ico">👨‍👩‍👦</div>
+        <div class="ir-txt">
+          <h4>¿Quiénes participan?</h4>
+          <p>En la reproducción humana participan dos personas: el <strong>padre</strong> y la <strong>madre</strong>. Cada uno aporta una célula reproductora muy especial.</p>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="ir-ico">🧬</div>
+        <div class="ir-txt">
+          <h4>Las células reproductoras</h4>
+          <p>El padre aporta el <strong>espermatozoide</strong> y la madre aporta el <strong>óvulo</strong>. Estas células tienen información que define cómo será el nuevo ser.</p>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="ir-ico">🐾</div>
+        <div class="ir-txt">
+          <h4>Somos mamíferos</h4>
+          <p>Los humanos somos mamíferos. Igual que los perros, delfines y ballenas, nuestros bebés crecen dentro de la madre y nacen vivos.</p>
+        </div>
+      </div>
+      <div class="tip-box">💡 <strong>¡Dato curioso!</strong> El óvulo es una de las células más grandes del cuerpo, mientras que el espermatozoide es de los más pequeños. ¡Juntos forman algo increíble!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S5 — CONTENIDO: FECUNDACIÓN
+══════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 6 · Contenido</div>
+      <h2>El momento de la fecundación ✨</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">Cuando el óvulo y el espermatozoide se unen, comienza la vida de un nuevo ser humano.</p>
+      <div class="deco">✨</div>
+    </div>
+    <div class="l-right" style="align-items:center;justify-content:center;gap:3%;">
+      <div class="formula">
+        <div class="f-col">
+          <span>🥚</span>
+          <div class="f-label">Óvulo<br>(de la madre)</div>
+        </div>
+        <div class="f-plus">+</div>
+        <div class="f-col">
+          <span>🏃</span>
+          <div class="f-label">Espermatozoide<br>(del padre)</div>
+        </div>
+        <div class="f-eq">=</div>
+        <div class="f-col">
+          <span>✨</span>
+          <div class="f-label">Cigoto<br>(inicio de vida)</div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="info-row" style="margin:0;">
+          <div class="ir-ico">🏃</div>
+          <div class="ir-txt">
+            <h4>El viaje</h4>
+            <p>El espermatozoide hace un largo recorrido hasta encontrar al óvulo, como una carrera donde solo uno llega primero.</p>
+          </div>
+        </div>
+        <div class="info-row" style="margin:0;">
+          <div class="ir-ico">💥</div>
+          <div class="ir-txt">
+            <h4>El encuentro</h4>
+            <p>Al unirse forman el <strong>cigoto</strong>: una sola célula con información del papá y la mamá que dará origen al bebé.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S6 — CONTENIDO: GESTACIÓN
+══════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="l-full">
+    <div class="top-bar">
+      <div>
+        <div class="num">Diapositiva 7 · Contenido</div>
+        <h2>🤰 El desarrollo del bebé: la gestación</h2>
+      </div>
+    </div>
+    <div class="body">
+      <div class="card gb" style="font-size:clamp(10px,1.3vw,15px);color:#333;line-height:1.6;">
+        Después de la fecundación, el cigoto viaja hasta el <strong>útero</strong> de la madre. Ahí crece durante aproximadamente <strong>9 meses</strong> en un proceso llamado <strong>gestación</strong>.
+      </div>
+      <div class="etapas-row" style="flex:1;">
+        <div class="etapa">
+          <div class="etapa-n">1</div>
+          <div class="etapa-ico">🔵</div>
+          <div class="etapa-t">Semanas 1–4</div>
+          <div class="etapa-d">El cigoto se divide y se fija en el útero.</div>
+        </div>
+        <div class="etapa">
+          <div class="etapa-n">2</div>
+          <div class="etapa-ico">🫀</div>
+          <div class="etapa-t">Mes 2</div>
+          <div class="etapa-d">Se forman los principales órganos. El corazón empieza a latir.</div>
+        </div>
+        <div class="etapa">
+          <div class="etapa-n">3</div>
+          <div class="etapa-ico">🤏</div>
+          <div class="etapa-t">Mes 3</div>
+          <div class="etapa-d">Ya tiene forma humana y puede mover brazos y piernas.</div>
+        </div>
+        <div class="etapa">
+          <div class="etapa-n">4</div>
+          <div class="etapa-ico">👂</div>
+          <div class="etapa-t">Mes 5</div>
+          <div class="etapa-d">La mamá siente sus movimientos. Puede escuchar sonidos.</div>
+        </div>
+        <div class="etapa">
+          <div class="etapa-n">5</div>
+          <div class="etapa-ico">👶</div>
+          <div class="etapa-t">Mes 9</div>
+          <div class="etapa-d">¡El bebé está listo para nacer! 9 meses de desarrollo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S7 — EXPLORACIÓN VISUAL
+══════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="l-full">
+    <div class="top-bar">
+      <div>
+        <div class="num">Diapositiva 8 · Exploración</div>
+        <h2>🔍 Explora: El camino de la vida</h2>
+      </div>
+      <span style="margin-left:auto;font-size:clamp(9px,1.1vw,13px);color:rgba(255,255,255,.7);">👆 Toca cada tarjeta para descubrir más</span>
+    </div>
+    <div class="body" style="flex-direction:row;flex-wrap:wrap;align-items:stretch;">
+      <div class="exp-item" onclick="this.classList.toggle('open')">
+        <div class="exp-ico">🥚</div>
+        <div class="exp-tit">El óvulo</div>
+        <div class="exp-inf">Producido por los ovarios de la madre. Es redondo y grande. Espera al espermatozoide para poder fecundarse.</div>
+      </div>
+      <div class="exp-item" onclick="this.classList.toggle('open')">
+        <div class="exp-ico">🏃</div>
+        <div class="exp-tit">El espermatozoide</div>
+        <div class="exp-inf">Tiene forma de pequeño renacuajo. Su cola le ayuda a nadar hasta encontrar al óvulo. Lo aporta el padre.</div>
+      </div>
+      <div class="exp-item" onclick="this.classList.toggle('open')">
+        <div class="exp-ico">✨</div>
+        <div class="exp-tit">El cigoto</div>
+        <div class="exp-inf">Primera célula del nuevo ser. Se forma cuando el óvulo y el espermatozoide se unen. Tiene información de ambos padres.</div>
+      </div>
+      <div class="exp-item" onclick="this.classList.toggle('open')">
+        <div class="exp-ico">🏠</div>
+        <div class="exp-tit">El útero</div>
+        <div class="exp-inf">Órgano donde crece el bebé durante 9 meses. Actúa como un hogar cálido y protector.</div>
+      </div>
+      <div class="exp-item" onclick="this.classList.toggle('open')">
+        <div class="exp-ico">🔗</div>
+        <div class="exp-tit">Cordón umbilical</div>
+        <div class="exp-inf">Conecta al bebé con la placenta. Por él llegan nutrientes y oxígeno para que el bebé crezca sano.</div>
+      </div>
+      <div class="exp-item" onclick="this.classList.toggle('open')">
+        <div class="exp-ico">🧬</div>
+        <div class="exp-tit">Los genes</div>
+        <div class="exp-inf">El bebé hereda características de ambos padres (color de ojos, cabello) a través de los genes del cigoto.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S8 — ACTIVIDAD: SELECCIÓN MÚLTIPLE
+══════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 9 · Actividad</div>
+      <h2>🎯 Actividad de comprensión</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">Lee cada pregunta y elige la respuesta correcta. Recibirás retroalimentación de inmediato.</p>
+      <div class="deco">🎯</div>
+    </div>
+    <div class="l-right" style="overflow:hidden;gap:3%;">
+      <!-- Q1 -->
+      <div>
+        <div class="qz-preg">¿Cómo se llama el proceso en que el espermatozoide se une con el óvulo?</div>
+        <div class="qz-opts" id="q1">
+          <button class="qz-btn" onclick="doQ(this,'q1',false,'q1ok','q1err','q1r')"><span>A)</span> La gestación</button>
+          <button class="qz-btn" onclick="doQ(this,'q1',true,'q1ok','q1err','q1r')"><span>B)</span> La fecundación</button>
+          <button class="qz-btn" onclick="doQ(this,'q1',false,'q1ok','q1err','q1r')"><span>C)</span> La reproducción asexual</button>
+        </div>
+        <div class="qz-fb fbok" id="q1ok">✅ ¡Excelente! La <strong>fecundación</strong> es el momento en que el espermatozoide y el óvulo se unen para comenzar a formar un nuevo ser.</div>
+        <div class="qz-fb fberr" id="q1err">❌ Recuerda: la <strong>fecundación</strong> es el término correcto. ¡Intenta de nuevo!</div>
+        <button class="retry-btn" id="q1r" onclick="resetQ('q1','q1ok','q1err','q1r')">🔄 Intentar de nuevo</button>
+      </div>
+      <!-- Q2 -->
+      <div>
+        <div class="qz-preg">¿Cuánto tiempo dura aproximadamente la gestación humana?</div>
+        <div class="qz-opts" id="q2">
+          <button class="qz-btn" onclick="doQ(this,'q2',false,'q2ok','q2err','q2r')"><span>A)</span> 3 meses</button>
+          <button class="qz-btn" onclick="doQ(this,'q2',true,'q2ok','q2err','q2r')"><span>B)</span> 9 meses</button>
+          <button class="qz-btn" onclick="doQ(this,'q2',false,'q2ok','q2err','q2r')"><span>C)</span> 12 meses</button>
+        </div>
+        <div class="qz-fb fbok" id="q2ok">✅ ¡Correcto! El bebé se desarrolla durante aproximadamente <strong>9 meses</strong> antes de nacer.</div>
+        <div class="qz-fb fberr" id="q2err">❌ La gestación humana dura alrededor de <strong>9 meses</strong>. ¡Inténtalo de nuevo!</div>
+        <button class="retry-btn" id="q2r" onclick="resetQ('q2','q2ok','q2err','q2r')">🔄 Intentar de nuevo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S9 — JUEGO: ORDENA LAS ETAPAS
+══════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 10 · Juego</div>
+      <h2>🎮 Ordena las etapas</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">Toca las etapas <strong>en el orden correcto</strong> en que ocurren. ¡Empieza por la primera!</p>
+      <div id="orden-status" style="font-size:clamp(10px,1.3vw,15px);font-weight:700;color:var(--amarillo);margin-top:4%;"></div>
+      <div class="deco">🎮</div>
+    </div>
+    <div class="l-right" style="justify-content:center;gap:2%;">
+      <div id="ord-opts">
+        <button class="paso-btn" onclick="doPaso(this,1,3)">🤰 El bebé se desarrolla en el útero (gestación)</button>
+        <button class="paso-btn" onclick="doPaso(this,3,3)">👶 El bebé nace</button>
+        <button class="paso-btn" onclick="doPaso(this,2,3)">✨ Se forma el cigoto (fecundación)</button>
+      </div>
+      <div class="qz-fb" id="ord-fb" style="margin-top:2%;"></div>
+      <button class="retry-btn" id="ord-r" onclick="resetOrden()">🔄 Intentar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S10 — VERDADERO O FALSO
+══════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 11 · Actividad</div>
+      <h2>✅ Verdadero o Falso</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">Lee cada enunciado y decide si es verdadero o falso. Recibirás la explicación correcta.</p>
+      <div class="deco">✅</div>
+    </div>
+    <div class="l-right" style="justify-content:center;">
+      <div class="vf-item">
+        <div class="vf-q">1. Los seres humanos somos mamíferos y nuestros bebés se desarrollan dentro de la madre.</div>
+        <div class="vf-bts">
+          <button class="vf-bt" onclick="doVF(this,'vf1',true,true,'¡Correcto! Los humanos somos mamíferos y el bebé crece dentro del útero materno.')">✅ Verdadero</button>
+          <button class="vf-bt" onclick="doVF(this,'vf1',false,true,'Sí es verdadero. Los humanos somos mamíferos y el bebé crece dentro de la madre.')">❌ Falso</button>
+        </div>
+        <div class="vf-fb" id="vf1-fb"></div>
+      </div>
+      <div class="vf-item">
+        <div class="vf-q">2. El cigoto se forma cuando el óvulo se divide solo, sin el espermatozoide.</div>
+        <div class="vf-bts">
+          <button class="vf-bt" onclick="doVF(this,'vf2',true,false,'El cigoto se forma cuando el óvulo y el espermatozoide se unen. Necesita a ambas células.')">✅ Verdadero</button>
+          <button class="vf-bt" onclick="doVF(this,'vf2',false,false,'¡Muy bien! El cigoto se forma cuando el óvulo y el espermatozoide se unen.')">❌ Falso</button>
+        </div>
+        <div class="vf-fb" id="vf2-fb"></div>
+      </div>
+      <div class="vf-item">
+        <div class="vf-q">3. El cordón umbilical lleva nutrientes y oxígeno al bebé durante la gestación.</div>
+        <div class="vf-bts">
+          <button class="vf-bt" onclick="doVF(this,'vf3',true,true,'¡Así es! El cordón umbilical conecta al bebé con la placenta y le lleva todo lo necesario.')">✅ Verdadero</button>
+          <button class="vf-bt" onclick="doVF(this,'vf3',false,true,'Sí es verdadero. El cordón umbilical cumple esa función tan importante.')">❌ Falso</button>
+        </div>
+        <div class="vf-fb" id="vf3-fb"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S11 — APLICACIÓN PRÁCTICA
+══════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 12 · Aplicación</div>
+      <h2>💡 Aplicación práctica</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">Lee la situación y elige la respuesta más correcta según lo que aprendiste hoy.</p>
+      <div class="deco">💡</div>
+    </div>
+    <div class="l-right" style="justify-content:center;gap:2%;">
+      <div class="caso-box">
+        <div class="caso-ico">👶</div>
+        <div class="caso-txt">
+          <h4>Situación del día a día</h4>
+          <p>La mamá de Sofía está embarazada. El médico dice que el bebé tiene <strong>4 meses</strong> de desarrollo. Sofía quiere saber cómo está el bebé ahora.</p>
+        </div>
+      </div>
+      <div id="ap-opts">
+        <div class="ap-opt" onclick="doAP(this,false,'❌ A los 4 meses, el bebé ya tiene sus órganos principales formados y puede moverse.')">
+          <div class="ap-chk">✓</div>
+          <span>A) El bebé todavía no tiene forma humana ni ningún órgano formado.</span>
+        </div>
+        <div class="ap-opt" onclick="doAP(this,true,'✅ ¡Muy bien! A los 4 meses el bebé ya tiene sus principales órganos formados y la mamá puede sentir sus movimientos.')">
+          <div class="ap-chk">✓</div>
+          <span>B) El bebé ya tiene sus órganos principales formados y puede moverse dentro del útero.</span>
+        </div>
+        <div class="ap-opt" onclick="doAP(this,false,'❌ Un bebé de 4 meses sigue en desarrollo. Aún le faltan aproximadamente 5 meses más.')">
+          <div class="ap-chk">✓</div>
+          <span>C) El bebé ya está completamente listo para nacer.</span>
+        </div>
+      </div>
+      <div class="qz-fb" id="ap-fb"></div>
+      <button class="retry-btn" id="ap-r" onclick="resetAP()">🔄 Intentar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S12 — REPASO FINAL (parte 1)
+══════════════════════════════════ -->
+<div class="slide" id="s12">
+  <div class="l-full">
+    <div class="top-bar">
+      <div>
+        <div class="num">Diapositiva 13 · Repaso final</div>
+        <h2>📝 Repaso final – Preguntas 1 y 2</h2>
+      </div>
+    </div>
+    <div class="body">
+      <div class="rep-q">
+        <div class="rep-num-badge">Pregunta 1</div>
+        <div class="rep-t">¿Qué célula aporta el padre para que ocurra la fecundación?</div>
+        <div class="rep-opts" id="rp1">
+          <button class="rep-opt" onclick="doRep(this,'rp1','rp1-fb',false,'El padre aporta el espermatozoide, no el óvulo. ¡El óvulo lo aporta la madre!')">El óvulo</button>
+          <button class="rep-opt" onclick="doRep(this,'rp1','rp1-fb',true,'¡Así es! El espermatozoide es la célula reproductora del padre.')">El espermatozoide</button>
+          <button class="rep-opt" onclick="doRep(this,'rp1','rp1-fb',false,'El cigoto es el resultado de la unión, no lo que aporta el padre.')">El cigoto</button>
+        </div>
+        <div class="rep-fb" id="rp1-fb"></div>
+      </div>
+      <div class="rep-q">
+        <div class="rep-num-badge">Pregunta 2</div>
+        <div class="rep-t">¿Cómo se llama la primera célula que se forma al unirse el óvulo y el espermatozoide?</div>
+        <div class="rep-opts" id="rp2">
+          <button class="rep-opt" onclick="doRep(this,'rp2','rp2-fb',false,'El embrión es una etapa posterior. La primera célula que se forma es el cigoto.')">Embrión</button>
+          <button class="rep-opt" onclick="doRep(this,'rp2','rp2-fb',true,'¡Correcto! El cigoto contiene información genética de ambos padres.')">Cigoto</button>
+          <button class="rep-opt" onclick="doRep(this,'rp2','rp2-fb',false,'El feto es una etapa más avanzada. La primera célula es el cigoto.')">Feto</button>
+        </div>
+        <div class="rep-fb" id="rp2-fb"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S13 — REPASO FINAL (parte 2)
+══════════════════════════════════ -->
+<div class="slide" id="s13">
+  <div class="l-full">
+    <div class="top-bar">
+      <div>
+        <div class="num">Diapositiva 14 · Repaso final</div>
+        <h2>📝 Repaso final – Preguntas 3 y 4</h2>
+      </div>
+    </div>
+    <div class="body">
+      <div class="rep-q">
+        <div class="rep-num-badge">Pregunta 3</div>
+        <div class="rep-t">¿En qué órgano se desarrolla el bebé durante la gestación?</div>
+        <div class="rep-opts" id="rp3">
+          <button class="rep-opt" onclick="doRep(this,'rp3','rp3-fb',false,'El ovario produce los óvulos, pero el bebé crece en el útero.')">Ovario</button>
+          <button class="rep-opt" onclick="doRep(this,'rp3','rp3-fb',true,'¡Muy bien! El útero protege y alimenta al bebé durante los 9 meses de gestación.')">Útero</button>
+          <button class="rep-opt" onclick="doRep(this,'rp3','rp3-fb',false,'El corazón no es el lugar donde crece el bebé. Es el útero.')">Corazón</button>
+        </div>
+        <div class="rep-fb" id="rp3-fb"></div>
+      </div>
+      <div class="rep-q">
+        <div class="rep-num-badge">Pregunta 4</div>
+        <div class="rep-t">¿Cuál afirmación sobre la gestación humana es correcta?</div>
+        <div class="rep-opts" id="rp4">
+          <button class="rep-opt" onclick="doRep(this,'rp4','rp4-fb',false,'No es así. La gestación humana dura aproximadamente 9 meses.')">Dura 3 meses</button>
+          <button class="rep-opt" onclick="doRep(this,'rp4','rp4-fb',false,'No es correcto. El bebé crece en el útero, no en el ovario.')">El bebé crece en el ovario</button>
+          <button class="rep-opt" onclick="doRep(this,'rp4','rp4-fb',true,'¡Excelente! El bebé recibe lo que necesita gracias al cordón umbilical durante toda la gestación.')">El bebé recibe nutrientes por el cordón umbilical</button>
+        </div>
+        <div class="rep-fb" id="rp4-fb"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S14 — METACOGNICIÓN
+══════════════════════════════════ -->
+<div class="slide" id="s15">
+  <div class="l-split">
+    <div class="l-left" style="position:relative;">
+      <div class="slide-num">Diapositiva 15 · Reflexión</div>
+      <h2>🧠 Metacognición</h2>
+      <p style="font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.75);line-height:1.6;">Reflexiona sobre tu aprendizaje. Toca las opciones que mejor te describan.</p>
+      <div class="deco">🧠</div>
+    </div>
+    <div class="l-right" style="overflow:hidden;gap:1.5%;">
+      <div class="meta-col">
+        <h4>🌟 ¿Qué aprendiste hoy que no sabías antes?</h4>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">💡 Qué es la fecundación y cómo comienza la vida</button>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">🤰 Las etapas del desarrollo del bebé durante la gestación</button>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">🧬 El papel del óvulo, el espermatozoide y el cigoto</button>
+      </div>
+      <div class="meta-col">
+        <h4>🎯 ¿Qué fue lo más importante que aprendiste?</h4>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">✨ La fecundación es el inicio de la vida</button>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">📅 La gestación dura aproximadamente 9 meses</button>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">🔗 El cordón umbilical alimenta y protege al bebé</button>
+      </div>
+      <div class="meta-col">
+        <h4>🤔 ¿Cómo te sentiste aprendiendo este tema?</h4>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">😊 Interesante, quiero saber más</button>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">😅 Fue difícil, pero lo entendí poco a poco</button>
+        <button class="meta-btn" onclick="this.classList.toggle('ms')">💪 Me esforcé y lo entendí muy bien</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     S15 — CIERRE
+══════════════════════════════════ -->
+<div class="slide" id="s16">
+  <div id="s14" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5%;background:linear-gradient(135deg,#0f2027,#203a43,#db6015);overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(247,190,0,.2),transparent 60%);pointer-events:none;"></div>
+    <div class="sello">🏆</div>
+    <h2>¡Felicitaciones! 🎉</h2>
+    <p class="sub-c" style="color:rgba(255,255,255,.85);font-size:clamp(11px,1.5vw,18px);max-width:55%;margin:0 auto 3%;position:relative;z-index:1;">Completaste la Lección 8 sobre el proceso de reproducción humana. Hoy aprendiste algo verdaderamente importante: <strong>cómo comienza y se desarrolla la vida.</strong></p>
+    <div class="logros">
+      <div class="logro">🔬 Fecundación comprendida</div>
+      <div class="logro">🤰 Gestación aprendida</div>
+      <div class="logro">🧬 Células reproductoras</div>
+      <div class="logro">👶 Etapas del bebé</div>
+    </div>
+    <div class="quote-box">
+      <p>🌱 "Todo lo que existe comenzó siendo muy pequeño. Lo importante es que nunca dejó de crecer."</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- end stage -->
+
+<script>
+const TOTAL = 16;
+let cur = 0;
+let pasoActual = 1;
+
+// Build dots
+const dotsEl = document.getElementById('dots');
+for(let i=0;i<TOTAL;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' on':'');
+  dotsEl.appendChild(d);
+}
+
+const slides = document.querySelectorAll('.slide');
+
+function go(dir){
+  slides[cur].classList.remove('activa');
+  cur = Math.max(0,Math.min(TOTAL-1, cur+dir));
+  slides[cur].classList.add('activa');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));
+  document.getElementById('fi').classList.toggle('hide',cur===0);
+  document.getElementById('fd').classList.toggle('hide',cur===TOTAL-1);
+  document.getElementById('counter').textContent=(cur+1)+' / '+TOTAL;
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')go(1);
+  if(e.key==='ArrowLeft')go(-1);
+});
+
+// Swipe
+let tx=0;
+document.getElementById('stage').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.getElementById('stage').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>40){ go(dx<0?1:-1); }
+},{passive:true});
+
+document.getElementById('counter').textContent='1 / '+TOTAL;
+
+// ── HELPERS ──────────────────────────────────────────────────
+function revPrev(el,txt){
+  const a=el.querySelector('.prev-a');
+  a.textContent='💡 '+txt;
+  a.style.display=a.style.display==='block'?'none':'block';
+}
+
+function doQ(btn,cid,ok,okId,errId,retId){
+  document.querySelectorAll('#'+cid+' .qz-btn').forEach(b=>b.classList.add('dim'));
+  btn.classList.remove('dim');
+  btn.classList.add(ok?'ok':'err');
+  document.getElementById(okId).style.display=ok?'block':'none';
+  document.getElementById(errId).style.display=ok?'none':'block';
+  document.getElementById(retId).style.display=ok?'none':'inline-block';
+}
+function resetQ(cid,okId,errId,retId){
+  document.querySelectorAll('#'+cid+' .qz-btn').forEach(b=>b.className='qz-btn');
+  ['ok','err','r'].forEach(_=>{});
+  document.getElementById(okId).style.display='none';
+  document.getElementById(errId).style.display='none';
+  document.getElementById(retId).style.display='none';
+}
+
+function doPaso(btn,pos,total){
+  if(pos===pasoActual){
+    btn.classList.add('ok-p');
+    document.getElementById('orden-status').textContent='✅ Paso '+pasoActual+' correcto!';
+    pasoActual++;
+    if(pasoActual>total){
+      const fb=document.getElementById('ord-fb');
+      fb.className='qz-fb fbok';
+      fb.innerHTML='🎉 ¡Excelente! El orden correcto es: <strong>Fecundación → Gestación → Nacimiento</strong>';
+      fb.style.display='block';
+      document.getElementById('orden-status').textContent='🏆 ¡Completado!';
+    }
+  } else {
+    btn.classList.add('err-p');
+    const fb=document.getElementById('ord-fb');
+    fb.className='qz-fb fberr';
+    fb.innerHTML='❌ Ese no es el orden. Recuerda: primero fecundación, luego gestación, y por último el nacimiento.';
+    fb.style.display='block';
+    document.getElementById('ord-r').style.display='inline-block';
+    setTimeout(()=>btn.classList.remove('err-p'),700);
+  }
+}
+function resetOrden(){
+  pasoActual=1;
+  document.querySelectorAll('#ord-opts .paso-btn').forEach(b=>b.className='paso-btn');
+  document.getElementById('ord-fb').style.display='none';
+  document.getElementById('ord-r').style.display='none';
+  document.getElementById('orden-status').textContent='';
+}
+
+function doVF(btn,id,resp,correcto,msg){
+  btn.parentElement.querySelectorAll('.vf-bt').forEach(b=>b.style.pointerEvents='none');
+  const ok=resp===correcto;
+  btn.classList.add(ok?'vok':'vmal');
+  const fb=document.getElementById(id+'-fb');
+  fb.style.cssText='display:block;background:'+(ok?'#eefbf3':'#fef0ee')+';color:'+(ok?'#2a7a4f':'#c0392b')+';padding:1% 2%;border-radius:6px;';
+  fb.textContent=(ok?'✅ ':'❌ ')+msg;
+}
+
+function doAP(btn,ok,msg){
+  document.querySelectorAll('#ap-opts .ap-opt').forEach(b=>{
+    b.style.pointerEvents='none';
+    if(b===btn) b.classList.add(ok?'aok':'amal');
+  });
+  const fb=document.getElementById('ap-fb');
+  fb.className='qz-fb '+(ok?'fbok':'fberr');
+  fb.textContent=msg;
+  fb.style.display='block';
+  if(!ok) document.getElementById('ap-r').style.display='inline-block';
+}
+function resetAP(){
+  document.querySelectorAll('#ap-opts .ap-opt').forEach(b=>{b.className='ap-opt';b.style.pointerEvents='';});
+  document.getElementById('ap-fb').style.display='none';
+  document.getElementById('ap-r').style.display='none';
+}
+
+function doRep(btn,cid,fbId,ok,msg){
+  document.querySelectorAll('#'+cid+' .rep-opt').forEach(b=>{b.style.pointerEvents='none';});
+  btn.classList.add(ok?'rok':'rmal');
+  const fb=document.getElementById(fbId);
+  fb.style.cssText='display:block;color:'+(ok?'#2a7a4f':'#c0392b')+';background:'+(ok?'#eefbf3':'#fef0ee')+';padding:.5em 1em;border-radius:6px;';
+  fb.textContent=(ok?'✅ ':'❌ ')+msg;
+}
+</script>
+</body>
+</html>
